@@ -129,6 +129,16 @@ export function drawAim(ctx, state) {
   ctx.stroke(); ctx.setLineDash([]);
   ctx.strokeStyle = "#c62828"; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.arc(x, y, SHEET.stoneR, 0, 7); ctx.stroke();
+  // Where the preview says the stone rests, and how far that is from the
+  // button, so weight choices read as a call rather than a guess.
+  const rest = Math.round(Math.hypot(x - SHEET.houseX, y - SHEET.houseY));
+  const zone = rest <= SHEET.buttonR ? "on the button"
+    : rest <= SHEET.fourR ? "in the 4-foot"
+    : rest <= SHEET.eightR ? "in the 8-foot"
+    : rest <= SHEET.houseR ? "in the 12-foot" : "outside the house";
+  ctx.fillStyle = "#7f1d1d"; ctx.font = "bold 15px Georgia"; ctx.textAlign = "center";
+  ctx.fillText(`rests ${zone}`, x, y - SHEET.stoneR - 10);
+  ctx.textAlign = "left";
   ctx.restore();
 }
 
@@ -225,8 +235,9 @@ export function drawPanel(ctx, state) {
   }
   ctx.fillStyle = "#90caf9"; ctx.font = "13px Georgia";
   const lines = ["Sweep while your stone slides:", "hold SPACE or mouse — less drag,", "straighter line, brush trail on ice.", "",
+    "The red ring previews the rest;", "sweeping carries it past that mark.", "",
     "Closest stone scores; every stone", "inside the opponent's best counts."];
-  lines.forEach((l, i) => ctx.fillText(l, x + 22, 578 + i * 19));
+  lines.forEach((l, i) => ctx.fillText(l, x + 22, 566 + i * 17));
 }
 
 export function drawOverlay(ctx, state) {
