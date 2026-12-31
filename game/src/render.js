@@ -1,6 +1,7 @@
 // All drawing: the sheet from above, stones, brush trail, scoreboard, panel.
 import { SHEET, TEAMS, MATCH, WEIGHTS } from "./config.js";
 import { countingStones } from "./physics.js";
+import { adviseShot, endStrip } from "./strategy.js";
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -149,7 +150,7 @@ export function drawScoreboard(ctx, state) {
   ctx.fillStyle = "#ffe082"; ctx.font = "bold 30px Georgia"; ctx.textAlign = "left";
   ctx.fillText("HOUSE OF STONES", 58, 58);
   ctx.font = "15px Georgia"; ctx.fillStyle = "#b3e5fc";
-  ctx.fillText(`END ${Math.min(state.end, MATCH.ends)} OF ${MATCH.ends}`, 58, 84);
+  ctx.fillText(`END ${Math.min(state.end, MATCH.ends)} OF ${MATCH.ends}   ${endStrip(state)}`, 58, 84);
   const counting = countingStones(state.stones);
   ctx.textAlign = "center";
   ctx.font = "bold 40px Georgia";
@@ -233,11 +234,17 @@ export function drawPanel(ctx, state) {
     ctx.fillStyle = "#ffffff"; ctx.font = `bold ${hot ? 18 : 15}px Georgia`;
     ctx.textAlign = "center"; ctx.fillText(label, x + 139, y + 25); ctx.textAlign = "left";
   }
+  const advice = adviseShot(state);
+  ctx.fillStyle = "#123a24"; roundRect(ctx, x + 22, 552, 234, 64, 9); ctx.fill();
+  ctx.strokeStyle = "#66bb6a"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = "#a5d6a7"; ctx.font = "bold 15px Georgia";
+  ctx.fillText(`SKIP CALLS: ${advice.call}`, x + 34, 578);
+  ctx.fillStyle = "#eceff1"; ctx.font = "12px Georgia";
+  ctx.fillText(advice.why.slice(0, 38), x + 34, 598);
   ctx.fillStyle = "#90caf9"; ctx.font = "13px Georgia";
-  const lines = ["Sweep while your stone slides:", "hold SPACE or mouse — less drag,", "straighter line, brush trail on ice.", "",
-    "The red ring previews the rest;", "sweeping carries it past that mark.", "",
+  const lines = ["Sweep while sliding: hold SPACE", "— less drag, straighter line.", "",
     "Closest stone scores; every stone", "inside the opponent's best counts."];
-  lines.forEach((l, i) => ctx.fillText(l, x + 22, 566 + i * 17));
+  lines.forEach((l, i) => ctx.fillText(l, x + 22, 640 + i * 15));
 }
 
 export function drawOverlay(ctx, state) {
