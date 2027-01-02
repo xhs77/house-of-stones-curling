@@ -1,7 +1,7 @@
 // All drawing: the sheet from above, stones, brush trail, scoreboard, panel.
 import { SHEET, TEAMS, MATCH, WEIGHTS } from "./config.js";
 import { countingStones } from "./physics.js";
-import { adviseShot, endStrip } from "./strategy.js";
+import { adviseShot, endStrip, scorecardRows, shotMargin } from "./strategy.js";
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -260,8 +260,10 @@ export function drawPanel(ctx, state) {
   if (house.team) {
     const best = house.stones[0];
     const metres = Math.hypot(best.x - SHEET.houseX, best.y - SHEET.houseY) / SHEET.houseR * 1.83;
-    ctx.fillStyle = TEAMS[house.team].colour; ctx.font = "bold 14px Georgia";
-    ctx.fillText(`SHOT STONE: ${TEAMS[house.team].name} · ${metres.toFixed(2)} m`, x + 22, 634);
+    ctx.fillStyle = "#ffe082"; ctx.font = "bold 14px Georgia";
+    const margin = shotMargin(state);
+    const lead = margin === null ? "unopposed" : `leads by ${margin.toFixed(2)} m`;
+    ctx.fillText(`SHOT: ${TEAMS[house.team].name} ${metres.toFixed(2)} m · ${lead}`, x + 22, 634);
   }
 }
 
@@ -276,8 +278,31 @@ export function drawOverlay(ctx, state) {
   ctx.fillStyle = "#ffe082"; ctx.font = "bold 42px Georgia";
   ctx.fillText(state.overlay.title, 640, 272);
   ctx.fillStyle = "#eceff1"; ctx.font = "21px Georgia";
-  state.overlay.lines.forEach((l, i) => ctx.fillText(l, 640, 326 + i * 34));
+  state.overlay.lines.forEach((l, i) => ctx.fillText(l, 640, 318 + i * 32));
+  // Classic end-by-end scorecard: a column per end, a row per team.
+  const rows = scorecardRows(state);
+  const cellW = 52, tableX = 640 - (cellW * (MATCH.ends + 2)) / 2, tableY = 408;
+  ctx.font = "bold 15px Georgia";
+  const header = ["", ...Array.from({ length: MATCH.ends }, (_, i) => String(i + 1)), "TOTAL"];
+  header.forEach((h, i) => {
+    ctx.fillStyle = "#90caf9";
+    ctx.fillText(h, tableX + cellW * i + cellW / 2, tableY);
+  });
+  for (const [label, cells, total, colour, dy] of [
+    ["RED", rows.red, state.score.red, "#ef5350", 26],
+    ["BLUE", rows.blue, state.score.blue, "#42a5f5", 52],
+  ]) {
+    ctx.fillStyle = colour;
+    ctx.fillText(label, tableX + cellW / 2, tableY + dy);
+    cells.forEach((c, i) => {
+      ctx.fillStyle = c === "·" ? "rgba(236,239,241,.35)" : "#eceff1";
+      ctx.fillText(c, tableX + cellW * (i + 1) + cellW / 2, tableY + dy);
+    });
+    ctx.fillStyle = "#ffe082"; ctx.font = "bold 19px Georgia";
+    ctx.fillText(String(total), tableX + cellW * (MATCH.ends + 1) + cellW / 2, tableY + dy);
+    ctx.font = "bold 15px Georgia";
+  }
   ctx.fillStyle = "#90caf9"; ctx.font = "bold 18px Georgia";
-  ctx.fillText(state.overlay.hint, 640, 480);
+  ctx.fillText(state.overlay.hint, 640, 496);
   ctx.textAlign = "left";
 }

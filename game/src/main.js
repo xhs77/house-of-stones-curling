@@ -151,6 +151,7 @@ function shotScene(kind) {
     state.message = "Sweeping hard — the stone carries and straightens.";
   }
   if (kind === "end") {
+    state.endScores = ["R2", "B1", "R1", "B2", "R2"];
     state.phase = "overlay";
     state.overlay = {
       title: "END 5: RED SCORES 2",
