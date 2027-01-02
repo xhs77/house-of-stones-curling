@@ -82,6 +82,16 @@ export function drawStone(ctx, s, counting) {
     ctx.setLineDash([5, 4]);
     ctx.beginPath(); ctx.arc(s.x, s.y, SHEET.stoneR + 5, 0, 7); ctx.stroke();
     ctx.setLineDash([]);
+    // Distance to the button, in metres, so the count reads at a glance:
+    // the 12-foot ring is 1.83 m in radius, which sets the scale.
+    const metres = Math.hypot(s.x - SHEET.houseX, s.y - SHEET.houseY) / SHEET.houseR * 1.83;
+    ctx.fillStyle = "#0b1d2e"; ctx.font = "bold 13px Georgia"; ctx.textAlign = "center";
+    const label = `${metres.toFixed(2)} m`;
+    const w = ctx.measureText(label).width + 12;
+    roundRect(ctx, s.x - w / 2, s.y - SHEET.stoneR - 26, w, 19, 6);
+    ctx.fillStyle = "rgba(255,224,130,.94)"; ctx.fill();
+    ctx.fillStyle = "#0b1d2e"; ctx.fillText(label, s.x, s.y - SHEET.stoneR - 12);
+    ctx.textAlign = "left";
   }
 }
 
@@ -244,7 +254,15 @@ export function drawPanel(ctx, state) {
   ctx.fillStyle = "#90caf9"; ctx.font = "13px Georgia";
   const lines = ["Sweep while sliding: hold SPACE", "— less drag, straighter line.", "",
     "Closest stone scores; every stone", "inside the opponent's best counts."];
-  lines.forEach((l, i) => ctx.fillText(l, x + 22, 640 + i * 15));
+  lines.forEach((l, i) => ctx.fillText(l, x + 22, 650 + i * 13));
+  // House read: who is shot stone and by how much, updated every frame.
+  const house = countingStones(state.stones);
+  if (house.team) {
+    const best = house.stones[0];
+    const metres = Math.hypot(best.x - SHEET.houseX, best.y - SHEET.houseY) / SHEET.houseR * 1.83;
+    ctx.fillStyle = TEAMS[house.team].colour; ctx.font = "bold 14px Georgia";
+    ctx.fillText(`SHOT STONE: ${TEAMS[house.team].name} · ${metres.toFixed(2)} m`, x + 22, 634);
+  }
 }
 
 export function drawOverlay(ctx, state) {
